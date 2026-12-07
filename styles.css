@@ -106,6 +106,8 @@ header.site.scrolled .btn-cta{background:var(--navy);color:#fff;border-color:var
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
 .shadow{box-shadow:var(--shadow)}
 .grid{display:grid;gap:20px}
+/* BUG-06: los hijos de una grilla pueden encogerse; si no, una tabla ancha empuja la página fuera de la pantalla en celular */
+.grid>*,.two>*{min-width:0}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}

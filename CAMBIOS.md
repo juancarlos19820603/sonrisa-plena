@@ -136,3 +136,9 @@ La segunda auditoría mostró casos que la primera no alcanzaba a reportar, y se
 - **Domingos del calendario**: el nombre accesible «Domingo cerrado» no incluía el número visible; ahora dice, por ejemplo, «7, domingo: cerrado».
 
 Resultado: 0 problemas en la tercera auditoría, en las 8 vistas y en los dos temas.
+
+## Actividad 5 · Sprint 1 · BUG-06 Contacto se salía de la pantalla en celular (versión 1.7.1)
+- **Hallazgo:** en la prueba en celular (375 px) de la v1.7, la vista Contacto medía 584 px de ancho: las tarjetas de dirección y horario quedaban cortadas.
+- **Causa raíz:** la tabla de horarios tiene `min-width:560px` para desplazarse dentro de su recuadro, pero los elementos de una grilla CSS no se encogen por debajo de su contenido mínimo (`min-width:auto`), así que la tabla ensanchaba toda la columna.
+- **Solución:** `styles.css` → `.grid>*,.two>*{min-width:0}`. Ahora la tabla se desplaza dentro de su recuadro y todas las vistas miden 375 px.
+- **Accesibilidad del desplazamiento:** como el recuadro de la tabla ahora se desplaza, en `index.html` se le agregó `tabindex="0"`, `role="region"` y un nombre (`aria-label`), para poder desplazarlo con el teclado (WCAG 2.1.1). La auditoría volvió a dar 0 problemas.
