@@ -121,3 +121,18 @@ Las cifras, la calificación y los testimonios son **de ejemplo** y así se indi
 - **main.js**: `VIDEO_YOUTUBE` apunta al video publicado (https://youtu.be/_PgZr43LglI). La pestaña Video lo muestra con el reproductor de youtube-nocookie.com (modo de privacidad mejorada de YouTube).
 - **index.html**: versión 1.6 en el historial de versiones y ajuste del texto sobre el uso de inteligencia artificial en el resumen del video.
 - **main.js** y **styles.css** (sección 21): enlace «Ver el video en YouTube» bajo el título de la sección. Si el sitio se abre como archivo (file://), el navegador no envía el encabezado Referer, que YouTube exige (error 153); en ese caso se muestra el enlace en lugar del reproductor.
+
+## Actividad 5 · Sprint 1 · HU-03 Accesibilidad (versión 1.7)
+
+Auditoría automática con axe-core 4 (reglas WCAG 2.0, 2.1 y 2.2 niveles A y AA) en las 8 vistas, en modo claro y oscuro. Se encontraron 3 tipos de problema en 70 elementos y se corrigieron:
+
+- **Orden de títulos** (moderado): los títulos del pie de página eran `h4` después de un `h1`. Ahora son `h2` con la misma apariencia (`.foot-h`).
+- **Nombre accesible distinto del texto visible** (grave, WCAG 2.5.3): las tarjetas de servicios del inicio y el mapa tenían un `aria-label` que no incluía el texto visible. Se quitó; el mapa conserva la dirección en un texto solo para lectores de pantalla.
+- **Rol no permitido** (menor): las diapositivas del carrusel de especialistas pasaron de `article` a `div` con `role="group"`.
+
+La segunda auditoría mostró casos que la primera no alcanzaba a reportar, y se corrigieron:
+
+- **Orden de títulos** en Servicios, detalle de servicio, Agendar y Contacto: se agregaron títulos `h2` (visibles o solo para lectores de pantalla) para que no se salte del `h1` al `h3`.
+- **Domingos del calendario**: el nombre accesible «Domingo cerrado» no incluía el número visible; ahora dice, por ejemplo, «7, domingo: cerrado».
+
+Resultado: 0 problemas en la tercera auditoría, en las 8 vistas y en los dos temas.

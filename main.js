@@ -120,7 +120,7 @@ $('#burger').addEventListener('click',()=>{const o=$('#menu').classList.toggle('
 /* ---------- Servicios ---------- */
 function cardServicio(s,compact){
  // Tarjeta del inicio: ícono, nombre, "desde $" y enlace directo al paso 1 con el servicio preseleccionado
- if(compact)return h('a',{class:'card srv-card rv',href:'#agendar-'+s.id,'aria-label':'Agendar '+s.nombre+', desde '+fmt(s.precio)},h('span',{class:'icbox'},icon(s.ic,'#7A5B24',24)),h('h3',{text:s.nombre}),h('p',{class:'muted',text:s.desc,style:'font-size:.95rem'}),h('span',{class:'desde'},'Desde ',h('b',{text:fmt(s.precio)})),h('span',{class:'go'},'Agendar',icon('arrow','#0A1A33',18)));
+ if(compact)return h('a',{class:'card srv-card rv',href:'#agendar-'+s.id},h('span',{class:'icbox'},icon(s.ic,'#7A5B24',24)),h('h3',{text:s.nombre}),h('p',{class:'muted',text:s.desc,style:'font-size:.95rem'}),h('span',{class:'desde'},'Desde ',h('b',{text:fmt(s.precio)})),h('span',{class:'go'},'Agendar',icon('arrow','#0A1A33',18)));
  if(false)return h('a',{class:'card shadow mini',href:'#servicio-'+s.id,style:'text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:10px;padding:0;overflow:hidden'},h('div',{class:'media',style:'height:170px'},pic(s.id,'Foto del servicio '+s.nombre),h('span',{class:'tagic'},icon(s.ic,'#0A1A33',22))),h('div',{style:'padding:4px 22px 22px;display:flex;flex-direction:column;gap:8px'},h('h3',{text:s.nombre}),h('p',{class:'muted',text:s.desc,style:'font-size:15px'}),h('span',{style:'color:var(--azul);font-weight:600;display:flex;gap:6px;align-items:center'},'Ver más',icon('arrow','#0A1A33',18))));
  return h('article',{class:'card shadow srv rv'},h('div',{class:'media',style:'height:190px'},pic(s.id,'Foto del servicio '+s.nombre),h('span',{class:'tagic'},icon(s.ic,'#0A1A33',22))),h('div',{class:'body'},
   h('div',{style:'display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap'},h('h3',{text:s.nombre}),null),
@@ -137,7 +137,7 @@ function renderDetalle(s){
  const box=$('#detalle');
  box.replaceChildren(h('div',{class:'crumb'},h('a',{href:'#inicio',text:'Inicio'}),' / ',h('a',{href:'#servicios',text:'Servicios'}),' / '+s.nombre),
   h('div',{class:'two',style:'margin-top:16px'},
-   h('div',{},h('div',{class:'photo media',style:'height:clamp(220px,34vw,400px)'},pic(s.id,'Foto del servicio '+s.nombre,'border-radius:24px')),h('h1',{text:s.nombre,style:'font-size:clamp(30px,5vw,44px);margin:28px 0 10px'}),h('p',{class:'muted',style:'font-size:18px',text:s.desc+' Atención con control del odontólogo en cada sesión.'}),h('h3',{text:'¿Cómo es el procedimiento?',style:'font-size:22px;margin-top:28px'}),
+   h('div',{},h('div',{class:'photo media',style:'height:clamp(220px,34vw,400px)'},pic(s.id,'Foto del servicio '+s.nombre,'border-radius:24px')),h('h1',{text:s.nombre,style:'font-size:clamp(30px,5vw,44px);margin:28px 0 10px'}),h('p',{class:'muted',style:'font-size:18px',text:s.desc+' Atención con control del odontólogo en cada sesión.'}),h('h2',{text:'¿Cómo es el procedimiento?',style:'font-size:22px;margin-top:28px'}),
     h('div',{class:'steps-list'},s.pasos.map((p,i)=>h('div',{style:'display:flex;gap:14px'},h('div',{class:'cnum',text:String(i+1)}),h('div',{},h('b',{text:p[0]}),h('p',{class:'muted',style:'font-size:15px',text:p[1]})))))),
    h('aside',{class:'card shadow sticky',style:'display:grid;gap:14px'},h('span',{class:'muted',text:'Desde'}),h('div',{class:'price',style:'font-size:34px;margin-top:-10px',text:fmt(s.precio)}),
     h('div',{class:'kv'},h('span',{text:'Duración'}),h('b',{text:s.dur+' min'})),h('div',{class:'kv'},h('span',{text:'Categoría'}),h('b',{text:s.cat})),h('div',{style:'display:grid;gap:10px'},h('span',{class:'muted',text:'Especialistas'}),docsDe(s.id).map(d=>h('div',{style:'display:flex;gap:10px;align-items:center'},h('span',{class:'avatar ph-av',style:'width:40px;height:40px'},pic(d.id,'')),h('span',{},h('b',{text:d.nombre,style:'display:block;font-size:15px'}),h('span',{class:'muted',style:'font-size:13px',text:d.esp}))))),
@@ -171,7 +171,7 @@ function renderCal(){
  const cal=$('#cal');cal.replaceChildren(...['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(t=>h('div',{class:'dow',text:t})));
  const first=dias[0];const lead=(first.getDay()+6)%7;for(let i=0;i<lead;i++)cal.appendChild(h('div'));
  let prev=null;
- dias.forEach(d=>{if(prev){let gap=Math.round((d-prev)/864e5)-1;for(let i=0;i<gap;i++){const x=new Date(prev);x.setDate(x.getDate()+i+1);cal.appendChild(h('button',{class:'day',disabled:true,'aria-label':'Domingo cerrado',text:String(x.getDate())}));}}
+ dias.forEach(d=>{if(prev){let gap=Math.round((d-prev)/864e5)-1;for(let i=0;i<gap;i++){const x=new Date(prev);x.setDate(x.getDate()+i+1);cal.appendChild(h('button',{class:'day',disabled:true,'aria-label':x.getDate()+', domingo: cerrado',text:String(x.getDate())}));}}
   const k=iso(d);cal.appendChild(h('button',{class:'day',type:'button','aria-pressed':String(k===agenda.fecha),'aria-label':d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}),text:String(d.getDate()),onclick:()=>{agenda.fecha=k;agenda.hora=null;renderCal();refreshSlots();updSum();}}));prev=d;});
  $('#cal-prev').disabled=agenda.semana===0;$('#cal-next').disabled=agenda.semana===2;
 }
@@ -317,7 +317,7 @@ function revelar(){
 /* 7. Carrusel de especialistas: scroll-snap nativo + botones; cada diapositiva con aria "n de 11" */
 function renderCarrusel(){
  const tr=$('#car-track');
- tr.replaceChildren(...ODONTOLOGOS.map((d,i)=>h('article',{class:'card slide',role:'group','aria-roledescription':'diapositiva','aria-label':(i+1)+' de '+ODONTOLOGOS.length+': '+d.nombre},
+ tr.replaceChildren(...ODONTOLOGOS.map((d,i)=>h('div',{class:'card slide',role:'group','aria-roledescription':'diapositiva','aria-label':(i+1)+' de '+ODONTOLOGOS.length+': '+d.nombre},
   h('div',{class:'media'},pic(d.id,'Retrato de '+d.nombre+', '+d.esp,'',false)),   // carrusel: carga inmediata (el lazy en scroll horizontal falla en algunos navegadores)
   h('div',{class:'info'},h('b',{text:d.nombre,style:'display:block;font-size:1.05rem'}),h('span',{class:'muted',style:'font-size:.9rem',text:d.esp+' · '+d.exp+' años'})))));
  const paso=()=>{const s=tr.querySelector('.slide');return s?s.getBoundingClientRect().width+20:300;};

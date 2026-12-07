@@ -274,7 +274,7 @@ th{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.0
 /* ---------- 10. Pie de página ---------- */
 footer{background:var(--navy);color:#C3D0E2;padding:56px 0 32px;font-size:.95rem}
 footer .cols{display:grid;gap:32px}
-footer h4{color:#fff;font-family:var(--serif);font-weight:700;font-size:1.1rem;margin-bottom:12px}
+footer h4,footer .foot-h{color:#fff;font-family:var(--serif);font-weight:700;font-size:1.1rem;margin-bottom:12px}
 footer p{margin-bottom:6px}
 footer a{color:#fff}
 .map{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/10;background:#13294A;display:block;text-decoration:none}
