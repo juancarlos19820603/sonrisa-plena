@@ -240,10 +240,10 @@ function tarjetaCita(c,opts={}){
  const pas=c.fecha<iso(new Date());
  return h('article',{class:'card shadow cita'},
   h('div',{style:'display:grid;gap:6px;min-width:220px;flex:1'},h('div',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},h('h3',{text:c.servicioNombre}),h('span',{class:'estado '+c.estado,text:c.estado[0].toUpperCase()+c.estado.slice(1)})),
-   h('div',{class:'muted',text:fechaLarga(c.fecha)+' · '+horaAmPm(c.hora)}),h('div',{text:c.odontologoNombre}),
+   h('div',{class:'muted',text:fechaLarga(c.fecha)+' · '+horaAmPm(c.hora)+(c.reprogramada?' · reprogramada':'')}),h('div',{text:c.odontologoNombre}),
    h('div',{style:'font-size:14px'},h('span',{class:'muted',text:'Paciente: '}),c.nombre+' · Doc. '+maskDoc(c.documento)),
    h('div',{style:'font-size:14px'},h('span',{class:'muted',text:'Código: '}),h('b',{text:c.codigo}))),
-  c.estado==='programada'&&!pas&&!opts.soloLectura?h('button',{class:'btn danger sm',onclick:()=>confirmarCancel(c)},'Cancelar cita'):null);
+  c.estado==='programada'&&!pas&&!opts.soloLectura?h('div',{class:'cita-acc'},h('button',{class:'btn outline sm',type:'button',onclick:()=>abrirReprogramar(c)},'Reprogramar'),h('button',{class:'btn danger sm',type:'button',onclick:()=>confirmarCancel(c)},'Cancelar cita')):null);
 }
 function renderCitas(){
  const box=$('#citas');if(!box)return;let lista=[...store.citas].sort((a,b)=>(a.fecha+a.hora.padStart(5,'0')).localeCompare(b.fecha+b.hora.padStart(5,'0')));
@@ -332,7 +332,7 @@ function renderCarrusel(){
 /* 9. Preguntas frecuentes: acordeón accesible (botón con aria-expanded + región con aria-labelledby) */
 const FAQ=[
  ['¿Cómo agendo una cita?','Pulsa "Agendar cita", elige el servicio, el especialista, la fecha y la hora, y completa tus datos. Recibes un código de reserva al instante.'],
- ['¿Puedo cancelar o cambiar mi cita?','Sí. En "Mis citas" buscas tu cita con el código o tu documento y la cancelas; el horario queda libre. Luego puedes agendar una nueva.'],
+ ['¿Puedo cancelar o cambiar mi cita?','Sí. En "Mis citas" buscas tu cita con el código o tu documento. Con "Reprogramar" eliges otra fecha y hora con el mismo especialista y conservas tu código; con "Cancelar cita" el horario queda libre.'],
  ['¿Qué medios de pago reciben?','Efectivo, tarjetas débito y crédito y transferencia. El valor final se confirma en la valoración.'],
  ['¿Atienden niños?','Sí. Nuestras odontopediatras atienden desde la primera infancia, con un ambiente pensado para que los niños estén tranquilos.'],
  ['¿Mis datos están seguros?','Solo pedimos lo necesario para la cita, validamos cada campo y tratamos tus datos según la Ley 1581 de 2012. Nunca se muestran a otros pacientes.']];
@@ -441,3 +441,33 @@ $('#pol-borrar').addEventListener('click',()=>{try{localStorage.removeItem(LKEY)
 const dlgHist=$('#dlg-hist');
 $('#abrir-hist').addEventListener('click',()=>dlgHist.showModal());
 $('#hist-ok').addEventListener('click',()=>dlgHist.close());
+
+/* ---------- 22. Reprogramar cita (HU-01, Actividad 5) ----------
+   Cambia fecha y hora con el mismo especialista y conserva el código de reserva.
+   Libera el horario anterior y ocupa el nuevo (en modo base de datos, también en "ocupacion"). */
+const dlgRep=$('#dlg-rep');const rep={cita:null,fecha:null,hora:null};
+function abrirReprogramar(c){
+ rep.cita=c;rep.fecha=null;rep.hora=null;$('#rep-err').textContent='';
+ $('#rep-actual').textContent=c.servicioNombre+' con '+c.odontologoNombre+'. Cita actual: '+fechaLarga(c.fecha)+' · '+horaAmPm(c.hora)+' (código '+c.codigo+')';
+ const sel=$('#rep-fecha');sel.replaceChildren(h('option',{value:'',text:'Elige una fecha'}),...DIAS.map(d=>h('option',{value:iso(d),text:fechaLarga(iso(d))})));
+ renderRepSlots();dlgRep.showModal();sel.focus();
+}
+function renderRepSlots(){
+ const box=$('#rep-slots'),c=rep.cita;
+ if(!rep.fecha){box.replaceChildren(h('p',{class:'muted',text:'Elige una fecha para ver los horarios libres.'}));return;}
+ const[y,m,d]=rep.fecha.split('-').map(Number);const horas=new Date(y,m-1,d).getDay()===6?HORAS_SAB:HORAS_LV;
+ box.replaceChildren(...horas.map(t=>{const actual=rep.fecha===c.fecha&&t===c.hora;const oc=actual||slotOcupado(rep.fecha,c.odontologo,t);
+  return h('button',{class:'slot',type:'button',disabled:oc,'aria-pressed':String(t===rep.hora),'aria-label':t+(actual?', hora actual':oc?', ocupado':''),text:t,onclick:()=>{rep.hora=t;$('#rep-err').textContent='';renderRepSlots();box.querySelector('[aria-pressed=true]').focus();}});}));
+}
+$('#rep-fecha').addEventListener('change',e=>{rep.fecha=e.target.value||null;rep.hora=null;$('#rep-err').textContent='';renderRepSlots();});
+$('#rep-no').addEventListener('click',()=>dlgRep.close());
+$('#rep-si').addEventListener('click',async()=>{
+ const c=rep.cita;if(!c)return;
+ if(!rep.fecha||!rep.hora){$('#rep-err').textContent='Elige la nueva fecha y la nueva hora.';return;}
+ if(slotOcupado(rep.fecha,c.odontologo,rep.hora)){$('#rep-err').textContent='Ese horario acaba de ocuparse. Elige otro.';renderRepSlots();return;}
+ const antes={fecha:c.fecha,hora:c.hora};
+ store.citas=store.citas.map(x=>x.codigo===c.codigo?{...x,fecha:rep.fecha,hora:rep.hora,reprogramada:(x.reprogramada||0)+1,actualizada:new Date().toISOString()}:x);
+ dlgRep.close();renderCitas();
+ await saveMine();await marcarOcupado(antes.fecha,c.odontologo,antes.hora,false);await marcarOcupado(rep.fecha,c.odontologo,rep.hora,true);
+ toast('Cita '+c.codigo+' reprogramada para el '+fechaLarga(rep.fecha)+' a las '+horaAmPm(rep.hora));rep.cita=null;
+});

@@ -142,3 +142,10 @@ Resultado: 0 problemas en la tercera auditoría, en las 8 vistas y en los dos te
 - **Causa raíz:** la tabla de horarios tiene `min-width:560px` para desplazarse dentro de su recuadro, pero los elementos de una grilla CSS no se encogen por debajo de su contenido mínimo (`min-width:auto`), así que la tabla ensanchaba toda la columna.
 - **Solución:** `styles.css` → `.grid>*,.two>*{min-width:0}`. Ahora la tabla se desplaza dentro de su recuadro y todas las vistas miden 375 px.
 - **Accesibilidad del desplazamiento:** como el recuadro de la tabla ahora se desplaza, en `index.html` se le agregó `tabindex="0"`, `role="region"` y un nombre (`aria-label`), para poder desplazarlo con el teclado (WCAG 2.1.1). La auditoría volvió a dar 0 problemas.
+
+## Actividad 5 · Sprint 1 · HU-01 Reprogramar cita (versión 1.8)
+
+- **main.js** (sección 22): botón «Reprogramar» en cada cita programada de Mis citas. Abre un diálogo con la nueva fecha (lista de días hábiles) y los horarios libres del mismo especialista. Al confirmar se conserva el código, se libera el horario anterior y se ocupa el nuevo. La cita queda marcada como «reprogramada».
+- Validaciones: no deja confirmar sin fecha y hora, deshabilita la hora actual y las ocupadas, y vuelve a revisar si el horario se ocupó mientras el usuario elegía.
+- **index.html**: diálogo `#dlg-rep` y versión 1.8 en el historial. La respuesta de preguntas frecuentes sobre cambios de cita explica la nueva opción.
+- **styles.css** (sección 22): botones de acciones de la cita y diálogo.
