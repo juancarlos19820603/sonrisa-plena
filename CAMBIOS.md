@@ -149,3 +149,11 @@ Resultado: 0 problemas en la tercera auditoría, en las 8 vistas y en los dos te
 - Validaciones: no deja confirmar sin fecha y hora, deshabilita la hora actual y las ocupadas, y vuelve a revisar si el horario se ocupó mientras el usuario elegía.
 - **index.html**: diálogo `#dlg-rep` y versión 1.8 en el historial. La respuesta de preguntas frecuentes sobre cambios de cita explica la nueva opción.
 - **styles.css** (sección 22): botones de acciones de la cita y diálogo.
+
+## Actividad 5 · Sprint 2 · HU-02 Añadir al calendario (versión 1.9)
+
+- **main.js** (sección 23): cada cita programada de Mis citas tiene «Añadir al calendario (.ics)» y «Google Calendar ↗». Antes solo se podía descargar el .ics en la pantalla de confirmación, justo después de agendar.
+- El archivo .ics sigue el estándar iCalendar (RFC 5545) e incluye un recordatorio 2 horas antes. Si la cita se reprograma, el archivo y el enlace usan la nueva fecha.
+- El enlace de Google Calendar abre el evento ya lleno (servicio, fecha, hora, lugar y código) para que la persona lo guarde en su propia cuenta; el sitio no pide permisos ni accede al calendario.
+- **index.html**: enlace «Google Calendar ↗» también en la confirmación y versión 1.9 en el historial.
+- **Error corregido (BUG-04):** la función `icsEsc` no escapaba el punto y coma (escribía `'\;'`, que en JavaScript es solo `;`). Un texto con `;` habría partido el campo del .ics. Ahora escribe `\;`, como pide el RFC 5545.

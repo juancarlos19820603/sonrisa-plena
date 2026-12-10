@@ -156,7 +156,7 @@ function initAgenda(){
  $('#cal-prev').addEventListener('click',()=>{if(agenda.semana>0){agenda.semana--;renderCal();}});
  $('#cal-next').addEventListener('click',()=>{if(agenda.semana<2){agenda.semana++;renderCal();}});
  $('#btn-next').addEventListener('click',siguiente);$('#btn-back').addEventListener('click',()=>irPaso(1));
- $('#ics').addEventListener('click',descargarIcs);
+ $('#ics').addEventListener('click',()=>descargarIcs(agenda.ultima));
  $('#copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(agenda.ultima.codigo);toast('Código copiado: '+agenda.ultima.codigo);}catch(e){toast('Tu código es '+agenda.ultima.codigo);}});
  renderCal();updSum();
 }
@@ -228,7 +228,7 @@ async function siguiente(){
   const cita={codigo:codigo(),servicio:s.id,servicioNombre:s.nombre,odontologo:agenda.doc,odontologoNombre:docById(agenda.doc).nombre,fecha:agenda.fecha,hora:agenda.hora,precio:s.precio,estado:'programada',creada:new Date().toISOString(),...datos};
   store.citas=store.citas.concat([cita]);
   await saveMine();await marcarOcupado(cita.fecha,cita.odontologo,cita.hora,true);
-  enviando=false;$('#btn-next').disabled=false;agenda.ultima=cita;renderConfirm(cita);irPaso(3);renderCitas();
+  enviando=false;$('#btn-next').disabled=false;agenda.ultima=cita;$('#gcal').href=urlGoogleCal(cita);renderConfirm(cita);irPaso(3);renderCitas();
   $('#ok-title').focus();}
 }
 function filaKV(k,v){return h('div',{class:'kv'},h('span',{text:k}),h('b',{text:v}));}
@@ -243,7 +243,7 @@ function tarjetaCita(c,opts={}){
    h('div',{class:'muted',text:fechaLarga(c.fecha)+' · '+horaAmPm(c.hora)+(c.reprogramada?' · reprogramada':'')}),h('div',{text:c.odontologoNombre}),
    h('div',{style:'font-size:14px'},h('span',{class:'muted',text:'Paciente: '}),c.nombre+' · Doc. '+maskDoc(c.documento)),
    h('div',{style:'font-size:14px'},h('span',{class:'muted',text:'Código: '}),h('b',{text:c.codigo}))),
-  c.estado==='programada'&&!pas&&!opts.soloLectura?h('div',{class:'cita-acc'},h('button',{class:'btn outline sm',type:'button',onclick:()=>abrirReprogramar(c)},'Reprogramar'),h('button',{class:'btn danger sm',type:'button',onclick:()=>confirmarCancel(c)},'Cancelar cita')):null);
+  c.estado==='programada'&&!pas&&!opts.soloLectura?h('div',{class:'cita-acc'},h('button',{class:'btn outline sm',type:'button',onclick:()=>abrirReprogramar(c)},'Reprogramar'),h('button',{class:'btn ghost sm',type:'button',onclick:()=>descargarIcs(c)},icon('cal','currentColor',18),'Añadir al calendario (.ics)'),h('a',{class:'btn ghost sm',href:urlGoogleCal(c),target:'_blank',rel:'noopener'},'Google Calendar ↗',h('span',{class:'sr-only',text:' (se abre en una pestaña nueva)'})),h('button',{class:'btn danger sm',type:'button',onclick:()=>confirmarCancel(c)},'Cancelar cita')):null);
 }
 function renderCitas(){
  const box=$('#citas');if(!box)return;let lista=[...store.citas].sort((a,b)=>(a.fecha+a.hora.padStart(5,'0')).localeCompare(b.fecha+b.hora.padStart(5,'0')));
@@ -345,12 +345,12 @@ function renderFaq(){
 }
 
 /* Confirmación: "Añadir al calendario" genera un archivo .ics (estándar iCalendar, RFC 5545) */
-function icsEsc(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
+function icsEsc(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
 function icsFecha(fecha,hora,minExtra){ // Medellín = UTC-5 todo el año (sin horario de verano)
  const[y,m,d]=fecha.split('-').map(Number),[H,M]=hora.split(':').map(Number);
  const t=new Date(Date.UTC(y,m-1,d,H+5,M+(minExtra||0)));return t.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');}
-async function descargarIcs(){
- const c=agenda.ultima;if(!c)return;const s=srvById(c.servicio);
+async function descargarIcs(cita){
+ const c=cita&&cita.codigo?cita:agenda.ultima;if(!c)return;const s=srvById(c.servicio);
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sonrisa Plena//Agenda//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
   'UID:'+c.codigo+'@sonrisaplena.co','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),
   'DTSTART:'+icsFecha(c.fecha,c.hora),'DTEND:'+icsFecha(c.fecha,c.hora,s?s.dur:45),
@@ -471,3 +471,15 @@ $('#rep-si').addEventListener('click',async()=>{
  await saveMine();await marcarOcupado(antes.fecha,c.odontologo,antes.hora,false);await marcarOcupado(rep.fecha,c.odontologo,rep.hora,true);
  toast('Cita '+c.codigo+' reprogramada para el '+fechaLarga(rep.fecha)+' a las '+horaAmPm(rep.hora));rep.cita=null;
 });
+
+/* ---------- 23. Añadir al calendario desde Mis citas (HU-02, Actividad 5) ----------
+   .ics: archivo estándar iCalendar (RFC 5545) que abren Google Calendar, Outlook y el calendario del celular.
+   Google Calendar: enlace "action=TEMPLATE" que abre el evento ya lleno; el usuario lo guarda en su cuenta. */
+function urlGoogleCal(c){
+ const s=srvById(c.servicio);
+ const p=new URLSearchParams({action:'TEMPLATE',text:'Cita '+c.servicioNombre+' · Sonrisa Plena',
+  dates:icsFecha(c.fecha,c.hora)+'/'+icsFecha(c.fecha,c.hora,s?s.dur:45),
+  details:'Código: '+c.codigo+' · Especialista: '+c.odontologoNombre+'. Llega 10 minutos antes.',
+  location:'Cra. 43A #1-50, El Poblado, Medellín',ctz:'America/Bogota'});
+ return 'https://calendar.google.com/calendar/render?'+p.toString();
+}
