@@ -471,3 +471,7 @@ dialog.dlg-doc{max-width:560px}
 .cita-acc{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
 #dlg-rep select{width:100%}
 #dlg-rep .slots{max-height:40vh;overflow:auto;padding:2px}
+
+/* ---------- 23. Botones de calendario en Mis citas ---------- */
+.cita-acc .btn.ghost{gap:6px}
+@media (min-width:900px){.cita-acc{max-width:430px;justify-content:flex-end}}
