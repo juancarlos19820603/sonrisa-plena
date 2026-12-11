@@ -335,6 +335,10 @@ const FAQ=[
  ['¿Puedo cancelar o cambiar mi cita?','Sí. En "Mis citas" buscas tu cita con el código o tu documento. Con "Reprogramar" eliges otra fecha y hora con el mismo especialista y conservas tu código; con "Cancelar cita" el horario queda libre.'],
  ['¿Qué medios de pago reciben?','Efectivo, tarjetas débito y crédito y transferencia. El valor final se confirma en la valoración.'],
  ['¿Atienden niños?','Sí. Nuestras odontopediatras atienden desde la primera infancia, con un ambiente pensado para que los niños estén tranquilos.'],
+ ['¿Cuál es el horario de atención?','De lunes a viernes de 7:00 a. m. a 7:00 p. m. y los sábados de 8:00 a. m. a 1:00 p. m. Los domingos no atendemos.'],
+ ['¿Cuánto dura una cita?','Depende del servicio: entre 30 y 90 minutos. La duración aparece en cada servicio y en el resumen de la cita.'],
+ ['¿Cómo recuerdo mi cita?','En la confirmación y en "Mis citas" puedes añadirla a tu calendario con el archivo .ics o con Google Calendar. El archivo incluye un recordatorio 2 horas antes.'],
+ ['¿Dónde quedan?','En la Cra. 43A #1-50, El Poblado, Medellín. En Contacto encuentras el enlace para abrir la ubicación en Google Maps.'],
  ['¿Mis datos están seguros?','Solo pedimos lo necesario para la cita, validamos cada campo y tratamos tus datos según la Ley 1581 de 2012. Nunca se muestran a otros pacientes.']];
 function renderFaq(){
  $('#faq').replaceChildren(...FAQ.map(([q,a],i)=>{const qid='faq-q'+i,aid='faq-a'+i;
@@ -483,3 +487,21 @@ function urlGoogleCal(c){
   location:'Cra. 43A #1-50, El Poblado, Medellín',ctz:'America/Bogota'});
  return 'https://calendar.google.com/calendar/render?'+p.toString();
 }
+
+/* ---------- 24. Buscador de preguntas frecuentes (HU-04, Actividad 5) ----------
+   Filtra por palabras de la pregunta o de la respuesta, sin importar tildes ni mayúsculas.
+   Abre las respuestas que coinciden y anuncia cuántas hay (aria-live) para lectores de pantalla. */
+const sinTildes=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filtrarFaq(){
+ const q=sinTildes($('#faq-q').value.trim());const palabras=q.split(/\s+/).filter(Boolean);let n=0;
+ document.querySelectorAll('#faq .faq-item').forEach((it,i)=>{
+  const txt=sinTildes(FAQ[i][0]+' '+FAQ[i][1]);const ok=!palabras.length||palabras.every(p=>txt.includes(p));
+  it.hidden=!ok;if(ok)n++;
+  const btn=it.querySelector('.faq-q'),ans=it.querySelector('.faq-a');const abrir=ok&&palabras.length>0;
+  btn.setAttribute('aria-expanded',String(abrir));ans.hidden=!abrir;});
+ const out=$('#faq-n');out.replaceChildren();
+ if(!palabras.length)return;
+ if(n)out.textContent=n===1?'1 pregunta coincide.':n+' preguntas coinciden.';
+ else out.append('No encontramos esa pregunta. ',h('a',{href:'#contacto',text:'Escríbenos'}),' y te respondemos.');
+}
+$('#faq-q').addEventListener('input',filtrarFaq);
