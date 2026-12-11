@@ -475,3 +475,10 @@ dialog.dlg-doc{max-width:560px}
 /* ---------- 23. Botones de calendario en Mis citas ---------- */
 .cita-acc .btn.ghost{gap:6px}
 @media (min-width:900px){.cita-acc{max-width:430px;justify-content:flex-end}}
+
+/* ---------- 24. Buscador de preguntas frecuentes ---------- */
+.faq-buscar{max-width:820px;margin:0 auto 18px}
+.faq-buscar input{width:100%;min-height:52px;border:1.5px solid var(--field);border-radius:12px;padding:12px 14px;font:inherit;background:#fff}
+.faq-buscar input:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 4px rgba(26,95,194,.15)}
+.faq-buscar p{margin-top:8px;font-size:.95rem;min-height:1.4em}
+[data-theme=dark] .faq-buscar input{background:#111E33;color:#E8EDF5;border-color:#2A3B57}

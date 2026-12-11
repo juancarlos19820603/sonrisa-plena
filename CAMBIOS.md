@@ -157,3 +157,10 @@ Resultado: 0 problemas en la tercera auditoría, en las 8 vistas y en los dos te
 - El enlace de Google Calendar abre el evento ya lleno (servicio, fecha, hora, lugar y código) para que la persona lo guarde en su propia cuenta; el sitio no pide permisos ni accede al calendario.
 - **index.html**: enlace «Google Calendar ↗» también en la confirmación y versión 1.9 en el historial.
 - **Error corregido (BUG-04):** la función `icsEsc` no escapaba el punto y coma (escribía `'\;'`, que en JavaScript es solo `;`). Un texto con `;` habría partido el campo del .ics. Ahora escribe `\;`, como pide el RFC 5545.
+
+## Actividad 5 · Sprint 2 · HU-04 Buscador de preguntas frecuentes (versión 1.10)
+
+- **index.html**: campo «Busca en las preguntas frecuentes» (con `role="search"`) sobre la sección de preguntas del inicio y versión 1.10 en el historial.
+- **main.js** (sección 24): filtra mientras se escribe, por palabras de la pregunta o de la respuesta, sin importar tildes ni mayúsculas. Abre las respuestas que coinciden y anuncia cuántas hay. Si no hay resultados, ofrece el enlace a Contacto.
+- Nuevas preguntas: horario de atención, duración de una cita, cómo recordar la cita y dirección (de 5 a 9 preguntas), con los mismos datos que ya muestra el sitio.
+- **styles.css** (sección 24): campo de búsqueda en modo claro y oscuro.
