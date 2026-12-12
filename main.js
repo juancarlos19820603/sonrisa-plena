@@ -338,7 +338,7 @@ const FAQ=[
  ['¿Cuál es el horario de atención?','De lunes a viernes de 7:00 a. m. a 7:00 p. m. y los sábados de 8:00 a. m. a 1:00 p. m. Los domingos no atendemos.'],
  ['¿Cuánto dura una cita?','Depende del servicio: entre 30 y 90 minutos. La duración aparece en cada servicio y en el resumen de la cita.'],
  ['¿Cómo recuerdo mi cita?','En la confirmación y en "Mis citas" puedes añadirla a tu calendario con el archivo .ics o con Google Calendar. El archivo incluye un recordatorio 2 horas antes.'],
- ['¿Dónde quedan?','En la Cra. 43A #1-50, El Poblado, Medellín. En Contacto encuentras el enlace para abrir la ubicación en Google Maps.'],
+ ['¿Dónde quedan? ¿Cuál es la dirección?','Nuestra dirección es Cra. 43A #1-50, El Poblado, Medellín. En Contacto encuentras el enlace para abrir la ubicación en Google Maps.'],
  ['¿Mis datos están seguros?','Solo pedimos lo necesario para la cita, validamos cada campo y tratamos tus datos según la Ley 1581 de 2012. Nunca se muestran a otros pacientes.']];
 function renderFaq(){
  $('#faq').replaceChildren(...FAQ.map(([q,a],i)=>{const qid='faq-q'+i,aid='faq-a'+i;

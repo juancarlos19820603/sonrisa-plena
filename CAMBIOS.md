@@ -164,3 +164,9 @@ Resultado: 0 problemas en la tercera auditoría, en las 8 vistas y en los dos te
 - **main.js** (sección 24): filtra mientras se escribe, por palabras de la pregunta o de la respuesta, sin importar tildes ni mayúsculas. Abre las respuestas que coinciden y anuncia cuántas hay. Si no hay resultados, ofrece el enlace a Contacto.
 - Nuevas preguntas: horario de atención, duración de una cita, cómo recordar la cita y dirección (de 5 a 9 preguntas), con los mismos datos que ya muestra el sitio.
 - **styles.css** (sección 24): campo de búsqueda en modo claro y oscuro.
+
+## Actividad 5 · Sprint 2 · BUG-07 La búsqueda «dirección» no encontraba la pregunta de ubicación (versión 1.10.1)
+- **Hallazgo:** en la prueba de la v1.10 publicada, buscar «direccion» o «dirección» en las preguntas frecuentes mostraba «No encontramos esa pregunta», aunque la pregunta de ubicación existe («¿Dónde quedan?»). «ubicacion», «donde» y «poblado» sí la encontraban.
+- **Causa raíz:** el buscador compara el texto de la pregunta y la respuesta, y ninguno de los dos contenía la palabra «dirección», que es la que más usaría un paciente.
+- **Solución:** `main.js` → la pregunta pasa a «¿Dónde quedan? ¿Cuál es la dirección?» y la respuesta empieza con «Nuestra dirección es…». Ahora «direccion», «dirección», «ubicacion», «donde» y «poblado» la encuentran.
+
